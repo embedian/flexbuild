@@ -1,0 +1,213 @@
+#!/bin/bash
+
+set -e
+
+DEVICE=""
+MOUNT_BASE="/mnt/emmc_source"
+
+usage() {
+    echo "Usage: $0 -d /dev/mmcblkX -s /dev/mmcblkXpY"
+    exit 1
+}
+
+while getopts "d:s:" opt; do
+    case "$opt" in
+        d) DEVICE="$OPTARG" ;;
+	s) SOURCE_PART="$OPTARG" ;;
+        *) usage ;;
+    esac
+done
+
+if [ -z "$DEVICE" ]; then
+    echo "Error: No target device specified."
+    usage
+fi
+
+if [ -z "$SOURCE_PART" ]; then
+    echo "Error: No source partition specified."
+    usage
+fi
+
+if [ ! -b "$DEVICE" ]; then
+    echo "Error: Device $DEVICE not found."
+    exit 1
+fi
+
+if [ ! -b "$SOURCE_PART" ]; then
+    echo "Error: Source partition $SOURCE_PART not found."
+    exit 1
+fi
+
+# Mount the Backup Partition
+
+# ---------------------------------------------------------------------
+# Prevent systemd wait-online units from blocking the script.
+# Some systems include a "wait-online" unit (systemd-networkd-wait-online
+# or NetworkManager-wait-online) which may time out and delay/mask mounts.
+# This is a best-effort, non-destructive measure: we mask the units if
+# systemd is available, but ignore failures so the script continues.
+# ---------------------------------------------------------------------
+if command -v systemctl >/dev/null 2>&1; then
+    echo "Masking network wait-online units to avoid blocking (best-effort)..."
+    # Do not let failure here stop the script; masking is reversible.
+    sudo systemctl mask --now systemd-networkd-wait-online.service || true
+    sudo systemctl mask --now NetworkManager-wait-online.service || true
+fi
+
+# If systemd is present, reload daemon so it notices any fstab changes
+# (this avoids the "fstab modified, systemd still uses old version" hint)
+if command -v systemctl >/dev/null 2>&1; then
+    echo "Reloading systemd daemon (if required)..."
+    # best-effort; don't fail the whole script if this fails
+    sudo systemctl daemon-reload || true
+fi
+
+if ! mount | grep -q "$SOURCE_PART"; then
+    echo "Mounting $SOURCE_PART..."
+    sudo mkdir -p "$MOUNT_BASE"
+    sudo mount "$SOURCE_PART" "$MOUNT_BASE"
+else
+    echo "$SOURCE_PART already mounted."
+    MOUNT_BASE=$(mount | grep "$SOURCE_PART" | awk '{print $3}')
+fi
+
+# Find the latest boot_*.tar.zst and rootfs_*.tar.zst
+BOOT_TAR=$(ls -1 "$MOUNT_BASE"/backup_boot_*.tar.zst 2>/dev/null | sort -V | tail -1)
+ROOTFS_TAR=$(ls -1 "$MOUNT_BASE"/backup_rootfs_*.tar.zst 2>/dev/null | sort -V | tail -1)
+FIRMWARE_IMG=$(ls -1 "$MOUNT_BASE"/backup_firmware_*_sdboot.img 2>/dev/null)
+
+
+if [ -z "$BOOT_TAR" ]; then
+    echo "Error: No backup_boot_*.tar.zst found in $MOUNT_BASE"
+    exit 1
+fi
+
+if [ -z "$ROOTFS_TAR" ]; then
+    echo "Error: No backup_rootfs_*.tar.zst found in $MOUNT_BASE"
+    exit 1
+fi
+
+if [ -z "$FIRMWARE_IMG" ]; then
+    echo "Error: No backup_firmware_*_sdboot.img found in $MOUNT_BASE"
+    exit 1
+fi
+
+echo "Using boot archive:    $(basename "$BOOT_TAR")"
+echo "Using rootfs archive:  $(basename "$ROOTFS_TAR")"
+echo "Using firmware archive:  $(basename "$FIRMWARE_IMG")"
+
+# Warning
+echo "Target device: $DEVICE"
+read -p "WARNING: This will ERASE all data on $DEVICE. Continue? (yes/[no]): " confirm
+if [[ "$confirm" != "yes" ]]; then
+    echo "Aborted."
+    exit 0
+fi
+
+# Unmount Devices
+echo "Unmounting target partitions..."
+for part in $(ls ${DEVICE}p* 2>/dev/null); do
+    sudo umount "$part" 2>/dev/null || true
+done
+
+# Partition
+echo "Creating new GPT partition table on $DEVICE..."
+sudo parted -s "$DEVICE" mklabel gpt
+sudo parted -s "$DEVICE" unit MiB mkpart primary ext4 256 1024
+sudo parted -s "$DEVICE" unit MiB mkpart primary ext4 1024 100%
+sleep 2
+
+PART1="${DEVICE}p1"
+PART2="${DEVICE}p2"
+
+# Format
+echo "Formatting partitions..."
+sudo mkfs.ext4 -F -L boot "$PART1"
+sudo mkfs.ext4 -F -L system "$PART2"
+
+# Mount
+TMP_BOOT="/mnt/emmc_boot"
+TMP_ROOT="/mnt/emmc_root"
+
+sudo mkdir -p "$TMP_BOOT" "$TMP_ROOT"
+sudo mount "$PART1" "$TMP_BOOT"
+sudo mount "$PART2" "$TMP_ROOT"
+
+# Extract the backup files into partitions
+echo "Extracting $(basename "$BOOT_TAR") to $PART1..."
+sudo tar -I zstd -xpf "$BOOT_TAR" -C "$TMP_BOOT"
+
+# Check for uEnv_emmc_**.txt and rename it to uEnv.txt
+UENV_FILE=$(find "$TMP_BOOT" -maxdepth 1 -type f -name "uEnv_emmc_*.txt" | head -n 1)
+
+# If no wildcarded file found, fall back to exact name uEnv_emmc.txt
+if [ -z "$UENV_FILE" ]; then
+    if [ -f "$TMP_BOOT/uEnv_emmc.txt" ]; then
+        UENV_FILE="$TMP_BOOT/uEnv_emmc.txt"
+    fi
+fi
+
+if [ -n "$UENV_FILE" ]; then
+    echo "Found uEnv file to consider: $UENV_FILE"
+    UENV_BASENAME=$(basename "$UENV_FILE")
+    # If the file is exactly uEnv_emmc.txt, treat it as the intended emmc uEnv and copy it.
+    if [ "$UENV_BASENAME" = "uEnv_emmc.txt" ]; then
+        echo "Exact uEnv_emmc.txt found — copying to uEnv.txt"
+        sudo cp "$UENV_FILE" "$TMP_BOOT/uEnv.txt"
+    else
+        # For wildcarded names (uEnv_emmc_*.txt) retain the stricter check:
+        # Extract second column of first non-empty line to check if it's 'emmc'
+        SECOND_COLUMN=$(awk 'NF{print $2; exit}' "$UENV_FILE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+        if [ "$SECOND_COLUMN" == "emmc" ]; then
+            echo "Renaming $(basename "$UENV_FILE") to uEnv.txt"
+            sudo cp "$UENV_FILE" "$TMP_BOOT/uEnv.txt"
+        else
+            echo "Second column in $(basename "$UENV_FILE") is not 'emmc'. No renaming done."
+        fi
+    fi
+else
+    echo "No uEnv_emmc_* or uEnv_emmc.txt file found in $TMP_BOOT."
+fi
+
+echo "Extracting $(basename "$ROOTFS_TAR") to $PART2..."
+sudo tar -I zstd -xpf "$ROOTFS_TAR" -C "$TMP_ROOT"
+
+# Finished
+echo "Syncing and unmounting..."
+sync
+sudo umount "$TMP_BOOT"
+sudo umount "$TMP_ROOT"
+
+# Get the board_id from the system
+SOC_ID=$(cat /sys/devices/soc0/soc_id)
+
+# Set the offset based on the board_id
+if [[ "$SOC_ID" =~ i.MX8MM || "$SOC_ID" =~ i.MX8MQ ]]; then
+    OFFSET=33
+elif [[ "$SOC_ID" =~ i.MX8MP || "$SOC_ID" =~ ^i.MX8QM* || "$SOC_ID" =~ ^i.MX93 ]]; then
+    OFFSET=32
+else
+    echo "Error: Unsupported board_id: $SOC_ID"
+    exit 1
+fi
+
+echo "SOC ID: $SOC_ID"
+echo "Using offset: $OFFSET"
+
+# Find the backup firmware image
+BACKUP_FIRMWARE=$(ls -1 "$MOUNT_BASE"/backup_firmware_*_sdboot.img 2>/dev/null | sort | tail -n 1)
+if [ -z "$BACKUP_FIRMWARE" ]; then
+    echo "Error: No backup_firmware image found."
+    exit 1
+fi
+
+echo "Using firmware: $(basename "$BACKUP_FIRMWARE")"
+
+# Write the backup firmware image to the device with the calculated offset
+echo "Writing backup firmware image to $DEVICE at offset $OFFSET..."
+sudo dd if="$BACKUP_FIRMWARE" of="$DEVICE" bs=1024 seek="$OFFSET"
+
+echo "eMMC installation complete using:"
+echo "   - Boot archive:   $(basename "$BOOT_TAR")"
+echo "   - RootFS archive: $(basename "$ROOTFS_TAR")"
+echo "   - Firmware archive: $(basename "$BACKUP_FIRMWARE")"

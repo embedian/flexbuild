@@ -43,9 +43,81 @@
 			compression = "none";
 			load = <0x90000000>;
 		};
+		imx8mq-smarc-2g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mq-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mq-smarc-4g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mq-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
 		imx8mpevk-dtb {
 			description = "Flattened Device Tree blob";
 			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mp-smarc-2g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mp-smarc-4g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mp-smarc-6g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+                };
+		imx8mp-pitx-2g-dtb {
+			description = "Flattened Device Tree blob";
+                        data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-pitx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mp-pitx-4g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-pitx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mp-pitx-6g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mp-pitx.dtb");
 			type = "flat_dt";
 			arch = "arm64";
 			os = "linux";
@@ -70,9 +142,45 @@
 			compression = "none";
 			load = <0x90000000>;
 		};
+		imx8qm-smarc-4g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8qm-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8qm-smarc-8g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8qm-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
 		imx8mmevk-dtb {
 			description = "Flattened Device Tree blob";
 			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mm-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mm-smarc-2g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mm-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx8mm-smarc-4g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx8mm-smarc.dtb");
 			type = "flat_dt";
 			arch = "arm64";
 			os = "linux";
@@ -142,6 +250,24 @@
 			compression = "none";
 			load = <0x90000000>;
 		};
+		imx93-smarc-1g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx93-smarc-2g-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93-smarc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
 		imx93frdm-dtb {
 			description = "Flattened Device Tree blob";
 			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93-11x11-frdm.dtb");
@@ -160,10 +286,58 @@
 			fdt = "imx8mqevk-dtb";
 			ramdisk = "initrd";
 		};
+		imx8mq-smarc-2g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mq-smarc-2g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mq-smarc-4g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mq-smarc-4g-dtb";
+			ramdisk = "initrd";
+		};
 		imx8mpevk {
 			description = "Boot Linux kernel";
 			kernel = "kernel";
 			fdt = "imx8mpevk-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-smarc-2g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-smarc-2g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-smarc-4g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-smarc-4g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-smarc-6g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-smarc-6g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-pitx-2g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-pitx-2g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-pitx-4g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-pitx-4g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mp-pitx-6g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mp-pitx-6g-dtb";
 			ramdisk = "initrd";
 		};
 		imx8mpfrdm {
@@ -178,6 +352,18 @@
 			fdt = "imx8mmevk-dtb";
 			ramdisk = "initrd";
 		};
+		imx8mm-smarc-2g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mm-smarc-2g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8mm-smarc-4g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8mm-smarc-4g-dtb";
+			ramdisk = "initrd";
+		};
 		imx8mnevk {
 			description = "Boot Linux kernel";
 			kernel = "kernel";
@@ -188,6 +374,18 @@
 			description = "Boot Linux kernel";
 			kernel = "kernel";
 			fdt = "imx8qmmek-dtb";
+			ramdisk = "initrd";
+		};
+		imx8qm-smarc-4g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8qm-smarc-4g-dtb";
+			ramdisk = "initrd";
+		};
+		imx8qm-smarc-8g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx8qm-smarc-8g-dtb";
 			ramdisk = "initrd";
 		};
 		imx8qxpmek {
@@ -224,6 +422,18 @@
 			description = "Boot Linux kernel";
 			kernel = "kernel";
 			fdt = "imx93evk-dtb";
+			ramdisk = "initrd";
+		};
+		imx93-smarc-1g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx93-smarc-1g-dtb";
+			ramdisk = "initrd";
+		};
+		imx93-smarc-2g {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx93-smarc-2g-dtb";
 			ramdisk = "initrd";
 		};
 		imx93frdm {

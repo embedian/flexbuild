@@ -16,45 +16,54 @@ get_board_id() {
 
 	case "$machine_content" in
 	    # NXP i.MX series
-	    *"i.MX8MPlus FRDM"*)      board_id="imx8mpfrdm" ;;
-	    *"i.MX8MPlus EVK"*)       board_id="imx8mpevk" ;;
-	    *"i.MX8MM EVK"*)          board_id="imx8mmevk" ;;
-	    *"i.MX8MN EVK"*)          board_id="imx8mnevk" ;;
-	    *"i.MX8MQ EVK"*)          board_id="imx8mqevk" ;;
-	    *"i.MX8QM MEK"*)          board_id="imx8qmmek" ;;
-	    *"i.MX8QXP MEK"*)         board_id="imx8qxpmek" ;;
-	    *"i.MX8ULP EVK"*)         board_id="imx8ulpevk" ;;
-	    *"i.MX91 11X11 EVK"*)     board_id="imx91evk" ;;
-	    *"i.MX91 11X11 FRDM"*)    board_id="imx91frdm" ;;
-        *"FRDM-iMX91 Storm"*)     board_id="imx91frdmstorm" ;;
-	    *"i.MX93 11X11 EVK"*)     board_id="imx93evk" ;;
-	    *"i.MX93 11X11 FRDM"*)    board_id="imx93frdm" ;;
-	    
+	    *"i.MX8MPlus FRDM"*)	board_id="imx8mpfrdm" ;;
+	    *"i.MX8MPlus EVK"*)		board_id="imx8mpevk" ;;
+	    *"i.MX8MM EVK"*)		board_id="imx8mmevk" ;;
+	    *"i.MX8MN EVK"*)		board_id="imx8mnevk" ;;
+	    *"i.MX8MQ EVK"*)		board_id="imx8mqevk" ;;
+	    *"i.MX8QM MEK"*)		board_id="imx8qmmek" ;;
+	    *"i.MX8QXP MEK"*)		board_id="imx8qxpmek" ;;
+	    *"i.MX8ULP EVK"*)		board_id="imx8ulpevk" ;;
+	    *"i.MX91 11X11 EVK"*)	board_id="imx91evk" ;;
+	    *"i.MX91 11X11 FRDM"*)	board_id="imx91frdm" ;;
+	    *"FRDM-iMX91 Storm"*)	board_id="imx91frdmstorm" ;;
+	    *"i.MX93 11X11 EVK"*)	board_id="imx93evk" ;;
+	    *"i.MX93 11X11 FRDM"*)	board_id="imx93frdm" ;;
+	    # EMBEDIAN BOARD
+	    *"SMARC-iMX8MM"*)		board_id="imx8mmsmarc" ;;
+	    *"pITX-MX8M-PLUS"*)		board_id="imx8mppitx" ;;
+	    *"SMARC-iMX8MP"*)		board_id="imx8mpsmarc" ;;
+	    *"i.MX93 SMARC"*)       	board_id="imx93smarc" ;;
+	    *"SMARC-iMX8MQ"*)		board_id="imx8mqsmarc" ;;
+	    *"SMARC-iMX8Q"*)		board_id="imx8qmsmarc" ;;
+	    *"i.MX93 OSM"*)		board_id="imx93osm" ;;
+	    *"i.MX93 pITX"*)		board_id="imx93pitx" ;;
+
 	    # FSL QorIQ series
-	    *"LS1012A FRWY"*)         board_id="ls1012afrwy" ;;
-	    *"LS1012A QDS"*)          board_id="ls1012aqds" ;;
-	    *"LS1012A RDB"*)          board_id="ls1012ardb" ;;
-	    *"LS1028A RDB"*)          board_id="ls1028ardb" ;;
-	    *"LS1028A QDS"*)          board_id="ls1028aqds" ;;
-	    *"LS1043A RDB"*)          board_id="ls1043ardb" ;;
-	    *"LS1043A QDS"*)          board_id="ls1043aqds" ;;
-	    *"LS1046A RDB"*)          board_id="ls1046ardb" ;;
-	    *"LS1046A QDS"*)          board_id="ls1046aqds" ;;
-	    *"LS1046A FRWY"*)         board_id="ls1046afrwy" ;;
-	    *"LS1088A RDB"*)          board_id="ls1088ardb" ;;
-	    *"LS1088A QDS"*)          board_id="ls1088aqds" ;;
-	    *"LS2088A RDB"*)          board_id="ls2088ardb" ;;
-	    *"LS2088A QDS"*)          board_id="ls2088aqds" ;;
-	    *"LX2160ARDB"*)           board_id="lx2160ardb" ;;
-	    *"LX2160AQDS"*)           board_id="lx2160aqds" ;;
-	    *"LX2162AQDS"*)           board_id="lx2162aqds" ;;
+	    *"LS1012A FRWY"*)		board_id="ls1012afrwy" ;;
+	    *"LS1012A QDS"*)		board_id="ls1012aqds" ;;
+	    *"LS1012A RDB"*)		board_id="ls1012ardb" ;;
+	    *"LS1028A RDB"*)		board_id="ls1028ardb" ;;
+	    *"LS1028A QDS"*)		board_id="ls1028aqds" ;;
+	    *"LS1043A RDB"*)		board_id="ls1043ardb" ;;
+	    *"LS1043A QDS"*)		board_id="ls1043aqds" ;;
+	    *"LS1046A RDB"*)		board_id="ls1046ardb" ;;
+	    *"LS1046A QDS"*)		board_id="ls1046aqds" ;;
+	    *"LS1046A FRWY"*)		board_id="ls1046afrwy" ;;
+	    *"LS1088A RDB"*)		board_id="ls1088ardb" ;;
+	    *"LS1088A QDS"*)		board_id="ls1088aqds" ;;
+	    *"LS2088A RDB"*)		board_id="ls2088ardb" ;;
+	    *"LS2088A QDS"*)		board_id="ls2088aqds" ;;
+	    *"LX2160ARDB"*)		board_id="lx2160ardb" ;;
+	    *"LX2160AQDS"*)		board_id="lx2160aqds" ;;
+	    *"LX2162AQDS"*)		board_id="lx2162aqds" ;;
 	    
 	    # Default processing rules (smart conversion)
 	    *)
 		    local normalized=$(echo "$machine_content" | tr '[:upper:]' '[:lower:]' | tr -d ' .-')
 		    if [[ "$normalized" =~ nxp(i\.mx[0-9a-z]+) ]]; then
 			local soc_part="${BASH_REMATCH[1]}"
-			if [[ "$normalized" =~ (evk|frdm|mek) ]]; then
+			if [[ "$normalized" =~ (evk|frdm|mek|smarc|osm|pitx) ]]; then
 			    board_id="${soc_part}${BASH_REMATCH[1]}"
 			else
 			    board_id="${soc_part}"

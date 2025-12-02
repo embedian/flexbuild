@@ -10,11 +10,27 @@ ifeq ($(MACHINE),all)
   EXTRA_CONF = --enable-imx8m
 else ifeq ($(MACHINE),imx8mpevk)
   EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-smarc-2g)
+  EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-smarc-4g)
+  EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-smarc-6g)
+  EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-pitx-2g)
+  EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-pitx-4g)
+  EXTRA_CONF = --enable-imx8m
+else ifeq ($(MACHINE),imx8mp-pitx-6g)
+  EXTRA_CONF = --enable-imx8m
 else ifeq ($(MACHINE),imx8ulpevk)
   EXTRA_CONF = --enable-imx8ulp
 else ifeq ($(MACHINE),imx8qxpmek)
   EXTRA_CONF = --enable-imx8qmqxp
 else ifeq ($(MACHINE),imx8qmmek)
+  EXTRA_CONF = --enable-imx8qmqxp
+else ifeq ($(MACHINE),imx8qm-smarc-4g)
+  EXTRA_CONF = --enable-imx8qmqxp
+else ifeq ($(MACHINE),imx8qm-smarc-8g)
   EXTRA_CONF = --enable-imx8qmqxp
 else
   EXTRA_CONF =

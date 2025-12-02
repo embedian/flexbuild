@@ -39,7 +39,9 @@ gst_plugins_base: gpu_viv libdrm gstreamer imx_gpu_g2d alsa_lib wayland_protocol
 	     bld gstreamer -r $(DISTROTYPE):$(DISTROVARIANT) -a $(DESTARCH); \
 	 fi && \
 	 if [ ! -f $(DESTDIR)/usr/lib/libg2d.so ]; then \
-	      bld imx_gpu_g2d -m imx8mmevk -r $(DISTROTYPE):$(DISTROVARIANT); \
+	      for m in imx8mmevk imx8mm-smarc-2g imx8mm-smarc-4g; do \
+		bld imx_gpu_g2d -m $$m -r $(DISTROTYPE):$(DISTROVARIANT); \
+    	      done; \
 	 fi && \
 	 if [ ! -f $(DESTDIR)/usr/include/linux/dma-buf.h ]; then \
 	     bld linux-headers -r $(DISTROTYPE):$(DISTROVARIANT) -a $(DESTARCH); \

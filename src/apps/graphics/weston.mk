@@ -10,6 +10,9 @@
 
 # version：12.0.3
 
+ENABLE_G2D ?= "true"
+WESTON_RENDER ?= ""
+
 weston: libdrm wayland wayland_protocols gpu_viv
 	@[ $(DISTROVARIANT) != desktop ] && exit || \
 	 $(call repo-mngr,fetch,weston,apps/graphics) && \
@@ -34,6 +37,9 @@ weston: libdrm wayland wayland_protocols gpu_viv
 	 export LD_LIBRARY_PATH=$(RFSDIR)/usr/lib/aarch64-linux-gnu:$(DESTDIR)/usr/lib:$(RFSDIR)/usr/lib && \
 	 $(call fbprint_b,"weston") && \
 	 cd $(GRAPHICSDIR)/weston && \
+	 if [ ! -f .patchdone ]; then \
+	 	git am $(FBDIR)/patch/weston/*.patch && touch .patchdone; \
+	 fi && \
 	 sed -i 's/0.63/0.61/' meson.build && \
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
 	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross && \
@@ -54,7 +60,7 @@ weston: libdrm wayland wayland_protocols gpu_viv
 		-Drenderer-gl=true \
 		-Dbackend-headless=false \
 		-Dimage-jpeg=true \
-		-Drenderer-g2d=true \
+		-Drenderer-g2d=$(ENABLE_G2D) \
 		-Dbackend-drm=true \
 		-Dlauncher-libseat=true \
 		-Ddeprecated-launcher-logind=false \
@@ -81,12 +87,20 @@ weston: libdrm wayland wayland_protocols gpu_viv
 	 mkdir -p $(DESTDIR)/etc/systemd/system/sockets.target.wants && \
 	 mkdir -p $(DESTDIR)/etc/pam.d/ && \
 	 cp $(FBDIR)/src/system/weston/weston.ini $(DESTDIR)/etc/xdg/weston/weston.ini && \
+	 if [ $(ENABLE_G2D) = "false" ]; then \
+	 	sed -i '/use-g2d=true/s/^/#/' $(DESTDIR)/etc/xdg/weston/weston.ini; \
+	 fi && \
+	 if [ -n "$(WESTON_RENDER)" ]; then \
+	 	sed -i '/^\[core\]/,/^\[.*\]/ s/^\s*renderer\s*=.*//g' $(DESTDIR)/etc/xdg/weston/weston.ini && \
+		sed -i '/^\[core\]/a renderer=$(WESTON_RENDER)' $(DESTDIR)/etc/xdg/weston/weston.ini; \
+	 fi && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston $(DESTDIR)/etc/default/weston && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston.service $(DESTDIR)/lib/systemd/system/ && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston-autologin $(DESTDIR)/etc/pam.d/ && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston.socket $(DESTDIR)/lib/systemd/system/ && \
 	 ln -sf /lib/systemd/system/weston.socket $(DESTDIR)/etc/systemd/system/sockets.target.wants/weston.socket && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston.png $(DESTDIR)/usr/share/icons/hicolor/48x48/apps/weston.png && \
+	 install -m 644 $(FBDIR)/src/system/weston/wallpaper.png $(DESTDIR)/usr/share/weston/wallpaper.png && \
 	 install -m 644 $(FBDIR)/src/system/weston/weston.desktop $(DESTDIR)/usr/share/applications/weston.desktop && \
 	 rm -rf /lib/ld-linux-aarch64.so.1 && \
 	 $(call fbprint_d,"weston")

@@ -10,6 +10,18 @@ ifeq ($(MACHINE),all)
   HIFI4_PLATFORM = imx8mp
 else ifeq ($(MACHINE),imx8mpevk)
   HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-smarc-2g)
+  HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-smarc-4g)
+  HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-smarc-6g)
+  HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-pitx-2g)
+  HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-pitx-4g)
+  HIFI4_PLATFORM = imx8mp
+else ifeq ($(MACHINE),imx8mp-pitx-6g)
+  HIFI4_PLATFORM = imx8mp
 else ifeq ($(MACHINE),imx8ulpevk)
   HIFI4_PLATFORM = imx8ulp
 else

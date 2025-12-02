@@ -34,7 +34,7 @@ device (SD/eMMC card or USB/SATA disk) on target board or on host machine.
 ## Supported platforms
 ----------------------
 - __iMX platform__:  
-imx8mmevk, imx8mpevk, imx8mpfrdm, imx8mqevk, imx8ulpevk, imx93evk, imx93frdm, imx91evk, imx91frdm
+smarc-imx8mm, smarc-imx8mq, smarc-imx8mp, smarc-imx8qm, smarc-imx93, pITX-MX8M-PLUS, OSM-imx93-SF, pITX-OSM-iMX93
 
 - __Layerscape platform__:  
 ls1028ardb, ls1043ardb, ls1046ardb, ls2160ardb
@@ -56,14 +56,14 @@ Usage: bld -m <machine>
 
 Most used example with automated build:
 ```
- bld -m imx8mpevk                # automatically build BSP + kernel + NXP-specific components + Debian RootFS for imx8mpevk platform
+ bld -m imx8mp-smarc-4g          # automatically build BSP + kernel + NXP-specific components + Debian RootFS for smarc-imx8mp platform
  bld -m lx2160ardb               # same as above, for lx2160ardb platform
  bld auto -p IMX (or -p LS)      # same as above, for all arm64 iMX (or Layerscape) platforms
 ```
 
 Most used example with separate command:
 ```
- bld bsp -m imx93frdm            # generate BSP composite firmware (including atf/u-boot/kernel/dtb/peripheral-firmware/initramfs) for single machine
+ bld bsp -m imx93-smarc-2g       # generate BSP composite firmware (including atf/u-boot/kernel/dtb/peripheral-firmware/initramfs) for single machine
  bld bspall [ -p IMX|LS ]        # generate BSP composite firmware for all i.MX or LS machines
  bld rfs [ -r debian:desktop ]   # generate Debian-based Desktop rootfs  (with more graphics/multimedia packages for Desktop)
  bld rfs -r debian:server        # generate Debian-based Server rootfs   (with more server related packages, no GUI Desktop)

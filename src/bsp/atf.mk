@@ -17,6 +17,13 @@ atf:
 	 cd $(BSPDIR)/atf && \
 	 curbrch=`git branch | grep ^* | cut -d' ' -f2` && \
 	 $(call fbprint_b,"ATF $$curbrch for $(MACHINE)") && \
+	 if [ -n "$(ATF_PATCHES)" ] && [ ! -f .patchdone ]; then \
+	 	for patch in $(ATF_PATCHES); do \
+		    $(call fbprint_n,"Applying ATF patch $(FBDIR)/patch/atf/$$patch for $(MACHINE)") && \
+		git am $(FBDIR)/patch/atf/$$patch; \
+		done; \
+		touch .patchdone; \
+	fi && \
 	 $(MAKE) realclean $(LOG_MUTE) && mkdir -p $(FBOUTDIR)/bsp/atf/$(MACHINE); \
 	 platform=$(MACHINE); \
 	 [ $${platform:0:6} = ls1012 -o $${platform:0:5} = ls104 ] && chassistype=ls104x_1012 || chassistype=ls2088_1088; \
@@ -135,7 +142,13 @@ atf:
 	 elif [ $(SOCFAMILY) = IMX ]; then \
 	    [ $${MACHINE:0:7} = imx8ulp ] && plat=$${MACHINE:0:7} || plat=$${MACHINE:0:6} && \
 	    [ $${MACHINE:0:4} = imx9 ] && plat=$${MACHINE:0:5} || true && \
-	    $(MAKE) -j$(JOBS) PLAT=$$plat $(bldstr) bl31 $(LOG_MUTE) && \
+	     if echo "$$MACHINE" | grep -q "^imx8mp-"; then \
+	 	 part2=$$(echo $$MACHINE | cut -d- -f2); \
+		 [ "$$part2" = "pitx" ] && UART_OPT="IMX_BOOT_UART_BASE=0x30a60000" || UART_OPT=""; \
+	     else \
+		 UART_OPT=""; \
+	     fi; \
+	    $(MAKE) -j$(JOBS) PLAT=$$plat $(bldstr) $$UART_OPT bl31 $(LOG_MUTE) && \
 	    mkdir -p $(FBOUTDIR)/bsp/atf/$(MACHINE) && \
 	    cp -f build/$$plat/release/bl31.bin $(FBOUTDIR)/bsp/atf/$(MACHINE)/; \
 	 fi && \

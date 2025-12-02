@@ -20,9 +20,9 @@ linux:
 	$(call fbprint_b,"$(KERNEL_TREE) with $$curbrch") && \
 	$(call fbprint_n,"Compiler = `$(CROSS_COMPILE)gcc --version | head -1`") && \
 	if [ $(DESTARCH) = arm64 -a $(SOCFAMILY) = IMX ]; then \
-	    locarch=arm64; dtbstr=freescale/imx*.dtb; \
+	    locarch=arm64; dtbstr="freescale/imx*.dtb embedian/imx*.dtb"; \
 	elif [ $(DESTARCH) = arm64 -a $(SOCFAMILY) = LS ]; then \
-	    locarch=arm64; dtbstr=freescale/fsl*.dtb; extflags="DTC_FLAGS='-@'"; \
+	    locarch=arm64; dtbstr="freescale/fsl*.dtb embedian/fsl*.dtb"; extflags="DTC_FLAGS='-@'"; \
 	elif [ $(DESTARCH) = arm32 -a $(SOCFAMILY) = LS ]; then \
 	    locarch=arm; dtbstr=ls*.dtb; \
 	elif [ $(DESTARCH) = arm32 -a $(SOCFAMILY) = IMX ]; then \
@@ -58,7 +58,9 @@ linux:
 	fi && \
 	$(MAKE) -j$(JOBS) modules -C $(KERNEL_PATH) O=$$opdir $(LOG_MUTE) && \
 	$(MAKE) -j$(JOBS)  modules_install INSTALL_MOD_PATH=$$opdir/tmp -C $(KERNEL_PATH) O=$$opdir $(LOG_MUTE) && \
-	ls $$opdir/arch/$$locarch/boot/dts/$$dtbstr | xargs -I {} cp {} $(FBOUTDIR)/linux/$(KERNEL_TREE)/$(DESTARCH)/$(SOCFAMILY) && \
+	for dtb in $$opdir/arch/$$locarch/boot/dts/freescale/imx*.dtb $$opdir/arch/$$locarch/boot/dts/embedian/imx*.dtb; do \
+	    [ -e $$dtb ] && cp $$dtb $(FBOUTDIR)/linux/$(KERNEL_TREE)/$(DESTARCH)/$(SOCFAMILY); \
+	done && \
 	ls -l $(FBOUTDIR)/linux/$(KERNEL_TREE)/$(DESTARCH)/$(SOCFAMILY) $(LOG_MUTE) && \
 	$(call fbprint_d,"$(KERNEL_TREE) $$curbrch in $(FBOUTDIR)/linux/$(KERNEL_TREE)/$(DESTARCH)/$(SOCFAMILY)")
 

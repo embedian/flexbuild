@@ -1,0 +1,34 @@
+From b3a0d65a372da27c8ebd2fd9c37c7bbf50f0ff31 Mon Sep 17 00:00:00 2001
+From: Eric Lee <eric.lee@embedian.com>
+Date: Fri, 16 May 2025 10:56:55 +0800
+Subject: [PATCH] engine/DemoPage: add the code for parse embedian boards
+
+---
+ engine/DemoPage.cpp | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/engine/DemoPage.cpp b/engine/DemoPage.cpp
+index 34ddb6d..8840fa0 100644
+--- a/engine/DemoPage.cpp
++++ b/engine/DemoPage.cpp
+@@ -121,7 +121,19 @@ void DemoPage::loadJsonData()
+     // If Demo Launcher is not running on i.MX board, set it to 7ulp
+     if (!board.contains("imx"))
+         board = "imx7ulpevk";
+-    if (board.contains("-"))
++    if (board.endsWith("-smarc-2g"))
++        board = board.remove("-smarc-2g");
++    else if (board.endsWith("-smarc-4g"))
++        board = board.remove("-smarc-4g");
++    else if (board.endsWith("-smarc-6g"))
++        board = board.remove("-smarc-6g");
++    else if (board.endsWith("-pitx-2g"))
++        board = board.remove("-pitx-2g");
++    else if (board.endsWith("-pitx-4g"))
++	 board = board.remove("-pitx-4g");
++    else if (board.endsWith("-pitx-6g"))
++	 board = board.remove("-pitx-6g");
++    else if (board.contains("-"))
+         board = board.split("-")[0];
+     else if (board.endsWith("evk"))
+         board = board.remove("evk");

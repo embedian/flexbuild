@@ -76,6 +76,7 @@ mmdebstrap:
     - 'cp src/system/boot.mount $1/lib/systemd/system/'
     - 'cp src/system/debian-post-install-pkg $1/usr/bin/'
     - 'cp tools/flex-installer $1/usr/bin/'
+    - 'cp tools/make_emmc $1/usr/bin/'
     - 'cp tools/resizerfs $1/usr/bin/'
     - 'cp src/system/udev/udev-rules-*/*.rules $1/etc/udev/rules.d/'
     - 'cp src/system/distroplatcfg $1/usr/bin/'

@@ -10,8 +10,8 @@ and install 8MIC board
 Signed-off-by: Danwei Luo <danwei.luo@nxp.com>
 ---
  misc/conf/asound.conf_imx93 | 2 +-
- misc/scripts/run.sh         | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
+ misc/scripts/run.sh         | 6 +++---
+ 2 files changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/misc/conf/asound.conf_imx93 b/misc/conf/asound.conf_imx93
 index 6c5aa31..a400010 100644
@@ -30,15 +30,23 @@ diff --git a/misc/scripts/run.sh b/misc/scripts/run.sh
 index f80c773..af00618 100755
 --- a/misc/scripts/run.sh
 +++ b/misc/scripts/run.sh
-@@ -18,7 +18,7 @@ mv /unit_tests/nxp-afe/Config.ini /unit_tests/nxp-afe/Config.ini.original
- if [[ $evk == "imx8mp-lpddr4-evk" || $evk == "imx8mpevk" ]]; then
+@@ -15,13 +15,13 @@ mv /etc/asound.conf /etc/asound.conf.original
+ mv /unit_tests/nxp-afe/Config.ini /unit_tests/nxp-afe/Config.ini.original
+
+ # Set machine dependant configuration
+-if [[ $evk == "imx8mp-lpddr4-evk" || $evk == "imx8mpevk" ]]; then
++if [[ $evk == "imx8mp-lpddr4-evk" || $evk == "imx8mpevk" || $evk == "imx8mp-smarc-2g" || $evk == "imx8mp-smarc-4g" || $evk == "imx8mp-smarc-6g" || $evk == "imx8mp-pitx-2g" || $evk == "imx8mp-pitx-4g" || $evk == "imx8mp-pitx-6g" ]]; then
  	audiocard="micfilaudio"
  	cp -v $mypath/conf/asound.conf_imx8mp /etc/asound.conf
 -elif [[ $evk == "imx93-11x11-lpddr4x-evk" || $evk == "imx93evk" ]]; then
-+elif [[ $evk == "imx93-11x11-lpddr4x-evk" || $evk == "imx93evk" || $evk == "imx93-11x11-lpddr4x-frdm" || $evk == "imx93frdm" ]]; then
++elif [[ $evk == "imx93-11x11-lpddr4x-evk" || $evk == "imx93evk" || $evk == "imx93-11x11-lpddr4x-frdm" || $evk == "imx93frdm" || $evk == "imx93-smarc-1g" || $evk == "imx93-smarc-2g" ]]; then
  	audiocard="micfilaudio"
  	cp -v $mypath/conf/asound.conf_imx93 /etc/asound.conf
- elif [[ $evk == "imx8mm-lpddr4-evk" || $evk == "imx8mmevk" ]]; then
+-elif [[ $evk == "imx8mm-lpddr4-evk" || $evk == "imx8mmevk" ]]; then
++elif [[ $evk == "imx8mm-lpddr4-evk" || $evk == "imx8mmevk" || $evk == "imx8mm-smarc-2g" || $evk == "imx8mm-smarc-4g" ]]; then
+ 	audiocard="imxaudiomicfil"
+ 	cp -v $mypath/conf/asound.conf_imx8mm /etc/asound.conf
+ else
 -- 
 2.25.1
 

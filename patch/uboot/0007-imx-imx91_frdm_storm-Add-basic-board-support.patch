@@ -949,7 +949,7 @@ diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
 index f033e8c98b9..fe5b02e440a 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -44,6 +44,11 @@ config TARGET_IMX91_11X11_FRDM
+@@ -46,6 +46,11 @@ config TARGET_IMX91_11X11_FRDM
  	select OF_BOARD_FIXUP
  	select IMX91
  
@@ -961,14 +961,14 @@ index f033e8c98b9..fe5b02e440a 100644
  config TARGET_IMX91_9X9_QSB
  	bool "imx91_9x9_qsb"
  	select IMX91
-@@ -95,6 +100,7 @@ endchoice
+@@ -103,6 +108,7 @@ endchoice
  source "board/freescale/imx91_evk/Kconfig"
  source "board/freescale/imx91_qsb/Kconfig"
  source "board/freescale/imx91_frdm/Kconfig"
 +source "board/freescale/imx91_frdm_storm/Kconfig"
  source "board/freescale/imx93_evk/Kconfig"
  source "board/freescale/imx93_frdm/Kconfig"
- source "board/phytec/phycore_imx93/Kconfig"
+ source "board/embedian/smarcimx93/Kconfig"
 diff --git a/board/freescale/imx91_frdm_storm/Kconfig b/board/freescale/imx91_frdm_storm/Kconfig
 new file mode 100644
 index 00000000000..4371145f0fe

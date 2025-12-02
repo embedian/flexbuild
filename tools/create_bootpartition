@@ -30,7 +30,10 @@ generate_bootpartition_tarball() {
     [ -f $base_itb ] && cp -f $base_itb $bootpartdir
     kernelrelease=$(cat $KERNEL_OUTPUT_PATH/$curbrch/include/config/kernel.release)
     [ $DESTARCH = arm64 ] && kernelimg=Image* || kernelimg=zImage*
-    cp -f $FBOUTDIR/linux/kernel/$DESTARCH/$SOCFAMILY/{*.dtb,$kernelimg,config-$kernelrelease} $bootpartdir
+    cp -f $FBOUTDIR/linux/kernel/$DESTARCH/$SOCFAMILY/{$kernelimg,config-$kernelrelease} $bootpartdir
+    # install dtb
+    mkdir -p $bootpartdir/dtbs
+    cp -f $FBOUTDIR/linux/kernel/$DESTARCH/$SOCFAMILY/*.dtb $bootpartdir/dtbs
     if [ $DESTARCH = arm64 ]; then
 	cp -f $FBOUTDIR/linux/kernel/$DESTARCH/$SOCFAMILY/vmlinuz-$kernelrelease $bootpartdir
     elif [ $DESTARCH = arm32 ]; then
@@ -42,6 +45,17 @@ generate_bootpartition_tarball() {
     cp -rf $KERNEL_OUTPUT_PATH/$curbrch/tmp/lib/modules $bootpartdir
     modversion=$(ls $KERNEL_OUTPUT_PATH/$curbrch/tmp/lib/modules|xargs echo|cut -d' ' -f1)
     rm -f $bootpartdir/modules/$modversion/{build,source}
+
+    # download kernel environmental variables
+     curl -fsSL "$INSTALL_DEBIAN_UENV" -o "$bootpartdir/uEnv.txt" || {
+     	 echo "Error: Failed to fetch uEnv.txt." >&2
+	 return 1
+     }
+
+     curl -fsSL "$INSTALL_DEBIAN_UENVEMMC" -o "$bootpartdir/uEnv_emmc.txt" || {
+     	 echo "Error: Failed to fetch uEnv_emmc.txt." >&2
+         return 1
+     }
 
     # install /lib/firmware
     mkdir -p $bootpartdir/firmware

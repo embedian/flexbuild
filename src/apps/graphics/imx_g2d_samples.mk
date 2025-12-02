@@ -11,7 +11,15 @@
 
 ifeq ($(MACHINE),imx93evk)
   BUILD_IMPLEMENTATION = pxp
+else ifeq ($(MACHINE),imx93-smarc-2g)
+  BUILD_IMPLEMENTATION = pxp
+else ifeq ($(MACHINE),imx93-smarc-1g)
+  BUILD_IMPLEMENTATION = pxp
 else ifeq ($(MACHINE),imx8qm)
+  BUILD_IMPLEMENTATION = dpu
+else ifeq ($(MACHINE),imx8qm-smarc-4g)
+  BUILD_IMPLEMENTATION = dpu
+else ifeq ($(MACHINE),imx8qm-smarc-8g)
   BUILD_IMPLEMENTATION = dpu
 else ifeq ($(MACHINE),imx8dx)
   BUILD_IMPLEMENTATION = dpu

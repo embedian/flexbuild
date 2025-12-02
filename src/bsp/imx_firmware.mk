@@ -11,7 +11,7 @@ imx_firmware:
 	 if [ -d $(FBDIR)/patch/imx_firmware ] && [ ! -f .patchdone ]; then \
 	     git am $(FBDIR)/patch/imx_firmware/*.patch $(LOG_MUTE) && touch .patchdone; \
 	 fi && \
-	 mkdir -p $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/{nxp,imx,brcm} && \
+	 mkdir -p $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/{nxp,imx,brcm,amphion} && \
 	 echo Installing NXP WIFI/BT firmware && \
 	 cp -f $(BSPDIR)/imx_firmware/nxp/FwImage_*/* $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/nxp 2>/dev/null || true && \
 	 cp -f $(BSPDIR)/imx_firmware/nxp/mfguart/*.bin $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/nxp && \
@@ -27,4 +27,8 @@ imx_firmware:
 	     ./firmware_imx.bin --auto-accept $(LOG_MUTE) && mv firmware-imx* firmware-imx && rm -f firmware_imx.bin; \
 	 fi && \
 	 cp -Prf $(BSPDIR)/firmware-imx/firmware/* $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/imx/ && \
+	 [ $${MACHINE:0:5} = imx8q ] || true && \
+	 echo Installing vpu for iMX8 && \
+	 mkdir -p $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/amphion/vpu && \
+	 cp -Prf $(BSPDIR)/firmware-imx/firmware/vpu/vpu_fw_imx8* $(FBOUTDIR)/bsp/imx_firmware/lib/firmware/amphion/vpu/ && \
 	 $(call fbprint_d,"imx_firmware")

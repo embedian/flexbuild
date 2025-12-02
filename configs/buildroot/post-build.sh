@@ -9,6 +9,7 @@
 set -e
 DESTDIR=$FBOUTDIR/apps/components_${DESTARCH}_buildroot
 cp $FBDIR/tools/flex-installer ${TARGET_DIR}/usr/bin
+cp $FBDIR/tools/make_emmc ${TARGET_DIR}/usr/bin
 cp $FBDIR/configs/buildroot/ps1.sh ${TARGET_DIR}/etc/profile.d
 mkdir -p ${TARGET_DIR}/usr/{include,local}
 

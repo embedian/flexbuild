@@ -1,0 +1,19 @@
+# Copyright 2024 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# DEPENDS: glib-2.0 systemd
+
+
+bsp_services:
+	@[ $(SOCFAMILY) != IMX ] && exit || \
+	 $(call fbprint_b,"bsp_services") && \
+	 mkdir -p $(DESTDIR)/usr/lib/systemd/system $(DESTDIR)/etc/systemd/system/multi-user.target.wants && \
+	 mkdir -p $(DESTDIR)/etc/systemd/system/graphical.target.wants && \
+	 mkdir -p $(DESTDIR)/usr/sbin && \
+	 echo -e "[bsp] install disable_auto_suspend..." && \
+	 install -m 0755 $(FBDIR)/src/apps/utils/bsp_services/disable_auto_suspend.sh $(DESTDIR)/usr/sbin && \
+	 install -m 0755 $(FBDIR)/src/apps/utils/bsp_services/setup_console_wakup_source.sh $(DESTDIR)/usr/sbin && \
+	 install -m 0644 $(FBDIR)/src/apps/utils/bsp_services/disable_auto_suspend.service $(DESTDIR)/usr/lib/systemd/system && \
+	 ln -sf /usr/lib/systemd/system/disable_auto_suspend.service $(DESTDIR)/etc/systemd/system/graphical.target.wants/disable_auto_suspend.service && \
+	 $(call fbprint_d,"bsp_services")

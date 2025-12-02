@@ -1,0 +1,28 @@
+# Copyright 2016 Freescale Semiconductor
+# Copyright 2017-2024 NXP
+# Copyright 2019-2025 Embedian
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Embedian SCFW
+
+LAST := $(word $(words $(subst -, ,$(MACHINE))), $(subst -, ,$(MACHINE)))
+
+imx_sc_firmware:
+	@[ $(SOCFAMILY) != IMX -o $${MACHINE:0:5} != imx8q -o \
+	   $(DISTROVARIANT) = base -o $(DISTROVARIANT) = tiny ] && exit || \
+	$(call fbprint_b,"imx_sc_firmware") && \
+	$(call repo-mngr,fetch,imx_sc_firmware,bsp) && \
+	$(call repo-mngr,fetch,meta_embedian_bsp_imx) && \
+	export TOOLS=$(PKGDIR)/apps/utils/scfw_toolchain && \
+	if [ ! -d $(PKGDIR)/$$TOOLS/bin/arm-none-eabi-gcc ]; then \
+		bld scfw_toolchain -r $(DISTROTYPE):$(DISTROVARIANT) -a $(DESTARCH); \
+	fi && \
+	mkdir -p $(PKGDIR)/bsp/imx_sc_firmware && \
+	cd $(PKGDIR)/bsp/imx_sc_firmware && \
+	$(MAKE) clean-$${MACHINE:4:2} && \
+	$(MAKE) $${MACHINE:4:2} R=B0 B=smarc_$(LAST) V=1 && \
+	mkdir -p $(FBOUTDIR)/bsp/imx_sc_firmware/$(MACHINE) && \
+	cp -f $(PKGDIR)/bsp/imx_sc_firmware/build_mx8$${MACHINE:4:2}_b0/scfw_tcm.bin \
+		$(FBOUTDIR)/bsp/imx_sc_firmware/$(MACHINE)/ && \
+	$(call fbprint_d,"imx_sc_firmware")

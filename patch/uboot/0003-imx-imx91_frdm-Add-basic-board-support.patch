@@ -893,14 +893,14 @@ index 6ae83a5d294..4510b11a4ad 100644
  config TARGET_IMX91_9X9_QSB
  	bool "imx91_9x9_qsb"
  	select IMX91
-@@ -91,6 +96,7 @@ endchoice
+@@ -97,6 +102,7 @@ endchoice
  
  source "board/freescale/imx91_evk/Kconfig"
  source "board/freescale/imx91_qsb/Kconfig"
 +source "board/freescale/imx91_frdm/Kconfig"
  source "board/freescale/imx93_evk/Kconfig"
  source "board/freescale/imx93_frdm/Kconfig"
- source "board/phytec/phycore_imx93/Kconfig"
+ source "board/embedian/smarcimx93/Kconfig"
 diff --git a/board/freescale/imx91_frdm/Kconfig b/board/freescale/imx91_frdm/Kconfig
 new file mode 100644
 index 00000000000..f861c3e4da7

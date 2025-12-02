@@ -895,14 +895,14 @@ index 6e82501499e..6ae83a5d294 100644
  config TARGET_IMX93_VAR_SOM
  	bool "imx93_var_som"
  	select IMX93
-@@ -87,6 +92,7 @@ endchoice
+@@ -93,6 +98,7 @@ endchoice
  source "board/freescale/imx91_evk/Kconfig"
  source "board/freescale/imx91_qsb/Kconfig"
  source "board/freescale/imx93_evk/Kconfig"
 +source "board/freescale/imx93_frdm/Kconfig"
+ source "board/embedian/smarcimx93/Kconfig"
  source "board/phytec/phycore_imx93/Kconfig"
  source "board/variscite/imx93_var_som/Kconfig"
- source "board/freescale/imx93_qsb/Kconfig"
 diff --git a/board/freescale/imx93_frdm/Kconfig b/board/freescale/imx93_frdm/Kconfig
 new file mode 100644
 index 00000000000..639cb61047f

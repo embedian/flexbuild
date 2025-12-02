@@ -20,11 +20,10 @@ DEFAULT_RAW_PARTITION_SIZE_MB=256
 DEFAULT_LINUX_VERSION=6.6.52
 DEFAULT_DISTRO_SVR_URL=http://www.nxp.com/lgfiles/sdk/lsdk2506
 
-
 usage ()
 {
 cat <<EOF
-Usage:  flex-installer [ -i <instruction> ] [ -b <boot> ] [ -r <rootfs> ] [ -f <firmware> ] [ -d <device> ] [ -m <machine> ]
+Usage:  flex-installer [ -i <instruction> ] [ -b <boot> ] [ -r <rootfs> ] [ -f <firmware> ] [ -d <device> ] [ -m <machine> ] [ -t <dtree> ]
 OPTION:
  -i, --instruction  Instruction to execute, valid argument as below:
      'auto'	    Automatically download and install distro images to storage device
@@ -41,6 +40,7 @@ OPTION:
  -F, --force        Force partition and format target disk regardless of the existing data in disk
  -e, --efi	    Used for the case of UEFI as bootloader instead of U-Boot, valid argument: dtb or acpi
  -m, --machine	    Target machine name to specify the name of composite firmware for automatical deployment
+ -t  --dtree        Default devicetree to be used
  -u, --url	    Specify URL of distro webserver to override the default one for automatically downloading distro
  -o, --offset       Specify the offset to burn firmware to SD card (e.g. 1k, 4k, 32k, 33k)
  -v, --version	    Print version info
@@ -57,7 +57,7 @@ Examples for various usage scenarios:
   $ flex-installer -i pf -d /dev/sdx -p 4P=800M:6G:8G:-1 (specify custom partitions as 4P=800M:6G:8G:-1)
 
 - To install local image to SD card
-  $ flex-installer -d /dev/sdx -m <machine> -f firmware_<machine>_sdboot.img -b boot_IMX_arm64.tar.zst -r rootfs_lsdk_debian_arm64.tar.zst
+  $ flex-installer -d /dev/sdx -m <machine> -t <dtree> -f firmware_<machine>_sdboot.img -b boot_IMX_arm64.tar.zst -r rootfs_lsdk_debian_arm64.tar.zst
   or
   $ flex-installer -r rootfs_lsdk_debian_xx_arm64.tar.zst -d /dev/sdx         (only install rootfs partition image)
   $ flex-installer -b boot_IMX_arm64_lts_xx.tar.zst -d /dev/sdx -m <machine>  (only install boot partition image)
@@ -283,6 +283,9 @@ partition_format_disk() {
 		sudo mkfs.ext4 -F -q -b 4096 -L misc $efidev || true
 	    fi
 	else
+	    rootpartnum=2
+	    backuppartnum=3
+
 	    if [ $i = "$rootpartnum" ]; then
 		label=system
 	    elif [ $i = "$backuppartnum" ]; then
@@ -297,6 +300,7 @@ partition_format_disk() {
     mount_device
     sudo parted -s /dev/$devname print
     print_d "partition and format /dev/$devname"
+    umount_device
 }
 
 
@@ -317,6 +321,7 @@ flex_install_distro() {
         [ $bootimgtype = tgz ] && sudo tar xfm $bootimg_n -C $bootpartition
         [ $bootimgtype = zst ] && zstd -d -f $bootimg_n && sudo tar xfm ${bootimg_n%.*} -C $bootpartition
 
+
         prefix_to_keep=""
         case "$machine" in
             imx8*)
@@ -329,11 +334,30 @@ flex_install_distro() {
                 echo "Unsupported machine type: $machine"
                 exit 1 ;;
         esac
-        sudo find "$bootpartition" -maxdepth 1 -type f -name "*.dtb" ! -name "${prefix_to_keep}*.dtb" -delete 2>/dev/null || true
-        sudo find "$bootpartition" -maxdepth 1 -type f -name "*.scr" ! -name "${machine}_boot.scr" -delete 2>/dev/null || true
+        sudo find "$bootpartition" -maxdepth 2 -type f -name "*.dtb" ! -name "${prefix_to_keep}*.dtb" -delete 2>/dev/null || true
+	sudo find "$bootpartition" -maxdepth 1 -type f -name "*.scr" ! -name "${machine}_boot.scr" -delete 2>/dev/null || true
 
-        [ -n "$machine" ] && sudo ln -sf ${machine}_boot.scr $bootpartition/boot.scr
-        print_d "Install $bootimg_n in $bootdev"
+	[ -n "$machine" ] && sudo ln -sf ${machine}_boot.scr $bootpartition/boot.scr
+	print_d "Install $bootimg_n in $bootdev"
+    fi    
+
+    # copy dpfw.bin, hdmirxfw.bin and hdmitxfw.bin to root directory
+        cp ${bootpartition}/firmware/imx/hdmi/cadence/hdmirxfw.bin ${bootpartition}/
+	cp ${bootpartition}/firmware/imx/hdmi/cadence/hdmitxfw.bin ${bootpartition}/
+	cp ${bootpartition}/firmware/imx/hdmi/cadence/dpfw.bin ${bootpartition}/
+    # set default device tree
+    if [ -n "$dtree" ]; then
+	echo "Processing device tree override: $dtree"
+
+	dt_prefix="${dtree%%-*}"
+	src="${bootpartition}/dtbs/${prefix_to_keep}-${dtree}.dtb"
+	dst="${bootpartition}/dtbs/${prefix_to_keep}-${dt_prefix}.dtb"
+	if [ -f "$src" ]; then
+	    echo "Copying $src -> $dst"
+	    sudo cp "$src" "$dst"
+	else
+	    echo "Warning: device tree $prefix_to_keep-$dtree.dtb not found: $src"
+	fi
     fi
 
     # install system rootfs
@@ -353,6 +377,7 @@ flex_install_distro() {
 		  gunzip $rootfsimg_n && cpio -idm < ${rootfsimg_n::-3} && cd -;;
 	    *)    echo format $rfsimgtype is not supported; exit
 	esac
+	sudo cp -rfp ${bootpartition}/* $rootpartition/boot/
 	print_d "Install $rootfsimg_n in $rootdev"
     fi
 
@@ -421,7 +446,7 @@ flex_install_distro() {
 	fi
     fi
 
-    if [ $rootpartnum != 3 ] && [ `uname -m` = aarch64 ]; then
+    if [ $rootpartnum != 2 ] && [ `uname -m` = aarch64 ]; then
 	print_w "NOTICE: as you configured non-default boot partitions, please reboot the board and under U-Boot run:"
 	print_w "'setenv devpart_root $rootpartnum;boot' to boot distro from the custom partition"
     fi
@@ -575,14 +600,16 @@ NC='\e[0m'
 
 [ -z "$1" -o "$1" = "-h" -o "$1" = "--help" ] && usage && exit
 
-ARGS=$(getopt -a -o m:f:b:B:r:R:u:p:d:s:i:e:o:hvF \
-       -l machine:,firmware:,bootimg:,bootpart:,rootfsimg:,rootpart:,partition:,url:,device:,efi:,startblock:,instruction:,offset:,help,version,force -- "$@")
+ARGS=$(getopt -a -o t:m:f:b:B:r:R:u:p:d:s:i:e:o:hvF \
+       -l dtree:,machine:,firmware:,bootimg:,bootpart:,rootfsimg:,rootpart:,partition:,url:,device:,efi:,startblock:,instruction:,offset:,help,version,force -- "$@")
 
 [ $? -ne 0 ] && usage
 eval set -- "${ARGS}"
 while true
 do
 	case "$1" in
+	-t|--dtree)
+		dtree=$2; shift;;
 	-m|--machine)
 		machine=$2; shift;;
 	-f|--firmware)
@@ -642,7 +669,7 @@ if [ -n "$instruction" ] && [ $instruction != auto -a $instruction != pf -a $ins
 fi
 
 ls_machine_list='ls1012ardb ls1012afrwy ls1021atwr ls1028ardb ls1043ardb ls1046ardb ls1046afrwy ls1088ardb ls2088ardb lx2160ardb lx2162aqds '
-imx_machine_list='imx6qpsabresd imx6qsabresd imx6sllevk imx7ulpevk imx8mmevk imx8mnevk imx8mpevk imx8mpfrdm imx8mqevk imx8qmmek imx8qxpmek imx8ulpevk imx91evk imx91frdm imx91frdmstorm imx93evk imx93frdm '
+imx_machine_list='imx6qpsabresd imx6qsabresd imx6sllevk imx7ulpevk imx8mmevk imx8mnevk imx8mpevk imx8mp-smarc-2g imx8mp-pitx-2g imx8mp-pitx-4g imx8mp-pitx-6g imx8mpfrdm imx8mqevk imx8qmmek imx8qxpmek imx8ulpevk imx91evk imx91frdm imx91frdmstorm imx93evk imx93frdm '
 
 if [ "$instruction" = list ]; then
     print_n "\nSupported machine list:"
@@ -711,13 +738,11 @@ elif [ $instruction != download -a $instruction != mkwic ]; then
     check_device_partitions
 fi
 
-if [ $pnum -le 4 ]; then
-    [ -z "$rootpartnum" ] && rootpartnum=$pnum
-    # backuppartnum=$[ $pnum - 1 ];
-    backuppartnum=$pnum;
+if [ "$pnum" -eq 2 ]; then
+    rootpartnum=$pnum;
 else
-    [ -z "$rootpartnum" ] && rootpartnum=$[ $pnum + 1 ]
-    backuppartnum=$pnum;
+    [ -z "$rootpartnum" ] && rootpartnum=2;
+    backuppartnum=3;
 fi
 
 # renew partitions
@@ -817,10 +842,27 @@ elif [ $instruction = mkwic ]; then
     print_n "Run the following command to burn sdcard.wic to SD card:"
     print_n "sudo dd if=sdcard.wic of=/dev/mmcblk0 bs=1M conv=fsync"
 elif [ $instruction = backup ]; then
+    [ ! -e $firmware_n ] && print_e "Not found $firmware_n" && exit 1
     mount_device
     [ -z "$backupdir" ] && backupdir=$backuppartition; mkdir -p $backupdir; timestamp=$(date +%Y%m%d%H%M)
+    print_n "Backup $backupdir/$firmware_n ..."
+    if [ -f "$firmware_n" ]; then
+    sudo cp -rfp $firmware_n $backupdir/backup_$firmware_n
+    fi
+
+    print_n "Copy uEnv.txt for emmc ..."
+    if [ -f "$bootpartition/uEnv_emmc.txt" ]; then
+    sudo cp -rfp $bootpartition/uEnv_emmc.txt $backupdir/uEnv.txt
+    fi
+
     print_n "Backup $backupdir/backup_rootfs_$timestamp.tgz ..."
     cd $rootpartition && sudo tar --zstd -cf $backupdir/backup_rootfs_$timestamp.tar.zst *
-    du -sh $backupdir/backup*.tar.zst
+    
+    print_n "Backup $backupdir/backup_boot_$timestamp.tgz ..."
+    cd $bootpartition && sudo tar --zstd -cf $backupdir/backup_boot_$timestamp.tar.zst *
+
+    du -sh $backupdir/backup*
+    du -sh $backupdir/uEnv.txt
+    umount_device
     print_n "Backup completed successfully"
 fi

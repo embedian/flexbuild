@@ -160,7 +160,7 @@ repo:
   linux:
     url:  https://github.com/embedian/smarc-fsl-linux-kernel.git
     tag:  debian-lf-6.6.52-2.0.0
-    commit:  f283b00e8818c5e213acd2fd1db75b5e50685b89
+    commit:  ac83e1850f8dd6138923db80dbce930b44dd4623
 
   cryptodev_linux:
     url:  https://github.com/cryptodev-linux/cryptodev-linux.git
